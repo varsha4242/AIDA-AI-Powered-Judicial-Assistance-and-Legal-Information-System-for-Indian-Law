@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf-token" content="{{ csrf }}">
+<title>AIDA | Admin</title>
+<style>body{font:15px Arial;margin:0;background:#111;color:#eee}main{max-width:1100px;margin:30px auto;padding:20px}table{width:100%;border-collapse:collapse;background:#1b1b1b}th,td{padding:9px;border:1px solid #444;text-align:left}button{padding:7px 10px}a{color:#e4c17a}.muted{color:#aaa}</style>
+</head><body><main>
+<h1>AIDA Administration</h1><p class="muted">User management and security audit information. Passwords and password hashes are never displayed.</p>
+<p><a href="/">Home</a> · <a href="/judge">Judicial workspace</a></p>
+<h2>Users</h2><div id="users">Loading…</div>
+<h2>Audit log</h2><div id="audit">Loading…</div>
+<form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Log out</button></form>
+<script>
+async function api(url,opts={}){const h=new Headers(opts.headers||{});h.set('X-CSRFToken',document.querySelector('meta[name="csrf-token"]').content);return fetch(url,{...opts,headers:h})}
+async function load(){
+ const ur=await fetch('/api/admin/users');const users=await ur.json();
+ const box=document.getElementById('users');const t=document.createElement('table');
+ t.innerHTML='<tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr>';
+ users.forEach(u=>{const r=t.insertRow();[u.id,u.full_name||'',u.email||'',u.role,u.is_active?'Active':'Disabled',''].forEach(v=>{const c=r.insertCell();c.textContent=v});if(u.id!=={{ current_user.id }}){const b=document.createElement('button');b.textContent=u.is_active?'Disable':'Enable';b.onclick=async()=>{await api('/api/admin/users/'+u.id+'/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({is_active:!u.is_active})});load()};r.cells[5].appendChild(b)}});box.replaceChildren(t);
+ const ar=await fetch('/api/admin/audit');const audit=await ar.json();const a=document.createElement('table');a.innerHTML='<tr><th>Time</th><th>User</th><th>Event</th><th>IP</th><th>Details</th></tr>';audit.forEach(x=>{const r=a.insertRow();[x.created_at,x.user_id||'',x.event_type,x.ip_address||'',x.details||''].forEach(v=>{const c=r.insertCell();c.textContent=v})});document.getElementById('audit').replaceChildren(a);
+}
+load();
+</script></main></body></html>

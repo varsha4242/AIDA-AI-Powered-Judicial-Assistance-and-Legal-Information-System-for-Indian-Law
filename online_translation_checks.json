@@ -1,0 +1,57 @@
+[
+  {
+    "language": "hi",
+    "seconds": 4.09,
+    "status": "TranslationUnavailable"
+  },
+  {
+    "language": "bn",
+    "seconds": 4.08,
+    "status": "TranslationUnavailable"
+  },
+  {
+    "language": "mr",
+    "seconds": 4.09,
+    "status": "TranslationUnavailable"
+  },
+  {
+    "language": "ta",
+    "seconds": 4.08,
+    "status": "TranslationUnavailable"
+  },
+  {
+    "language": "te",
+    "seconds": 4.01,
+    "status": "TranslationUnavailable"
+  },
+  {
+    "language": "ml",
+    "seconds": 4.01,
+    "status": "TranslationUnavailable"
+  },
+  {
+    "language": "pa",
+    "seconds": 4.01,
+    "status": "TranslationUnavailable"
+  },
+  {
+    "language": "gu",
+    "seconds": 4.01,
+    "status": "TranslationUnavailable"
+  },
+  {
+    "language": "or",
+    "seconds": 5.71,
+    "status": "TranslationUnavailable"
+  },
+  {
+    "language": "kn",
+    "seconds": 5.57,
+    "status": "TranslationUnavailable"
+  },
+  {
+    "language": "ur",
+    "seconds": 5.87,
+    "status": "TranslationUnavailable"
+  }
+]

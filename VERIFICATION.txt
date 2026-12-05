@@ -1,0 +1,35 @@
+VERIFICATION HISTORY — historical results from the supplied project.
+
+The checks below were performed before this integrated security/dataset-first modification and are retained only as historical notes.
+They are not a claim that the final modified project has passed the same tests.
+
+Verification — public/judge update, 2 October 2026
+
+14 offline regression checks passed. Scope: public login/register/hashed-account storage; public-to-judge access separation; CSRF rejection; password confirmation; single-use reset with MOCK SMTP; unavailable recovery without SMTP; exact three-line law format in both modes; public fallback when only unverified similar records exist; judge case match/details/reference wording; all selected language routes with MOCK translation; English fallback; judge sessions; bounded waits; all audio locale routes with MOCK speech.
+
+Passed Python compilation, JavaScript syntax checks on rendered public/judge pages, and a simulated browser speech test confirming Stop prevents queued speech from resuming. No production load/concurrency benchmark. No claim of automatic judicial accuracy.
+
+REAL SPEECH TESTS, free gTTS:
+First concurrent test: Gujarati, Punjabi and Urdu returned audio bytes; English/Hindi/Kannada/Tamil/Telugu/Malayalam/Marathi/Bengali timed out at about 4 seconds. Odia was rejected as unsupported.
+Recheck after increasing connection timeout: Hindi, Tamil, Malayalam, Bengali, Gujarati and Urdu returned audio bytes (roughly 1.1–7.9 sec); English, Kannada, Telugu, Marathi and Punjabi timed out at about 8 sec. Odia remained unsupported.
+An alternate Google domain trial returned Telugu audio, but Kannada and English timed out. No alternate-domain automatic retry was added.
+Audio bytes returned is not a pronunciation, semantic fidelity, browser playback or microphone-recognition test. The actual browser must still be tested. Azure credentials were not available, so Azure speech remains unverified.
+
+REAL OPTIONAL GOOGLE TRANSLATION TEST:
+All 11 non-English sample requests failed in this environment in about 4–6 seconds. Details in online_translation_checks.json. This is an optional provider, not the default InLegalTrans model path.
+
+INLEGALTRANS/INDICTRANS2:
+Actual model weights were unavailable here. Native-language output quality and latency remain unverified. Routing/mocks are NOT model evaluation. Model loading and CPU decoding can be slow. PRELOAD_TRANSLATION=1 moves loading to startup and requires enough RAM. Greedy batch decoding changes quality and needs assessment by native speakers.
+
+LATENCY:
+Earlier local BNS103 lookup: about 0.006sec, no translation or audio.
+Earlier live web search: about 12.72sec, not a verified successful legal response. Retrieval still takes time; no sub-second claim for arbitrary online questions.
+25sec Groq SDK timeout, no automatic retries. Public/judge heavy-work waiting:55sec; UI waiting:65sec. Timeouts cannot kill already-running Python work. Worker slots stay occupied until work ends. Excess work is rejected as busy. Not designed for court-scale concurrent deployment.
+
+DATA:
+The 223-row law spreadsheet and supplied case records are not fully verified. Seven checked BNS entries are available (318(2),318(3),318(4),319(2),103,103(1),103(2)). No claim of full Indian-law coverage. Case matching uses descriptive fields excluding outcome/relief. The percentage is text similarity, not a likelihood of judgment. Public case answers require verification_status=verified and a source URL; supplied unverified outcomes are not presented as real precedents. Judge matches are explicitly unverified dataset records, with review steps and no predicted verdict.
+
+SECURITY AND EMAIL:
+Public profiles, password hashes and one-use reset digests are stored in data/chatbot.db. Confirm password is never stored. Real email sending was NOT tested; requires SMTP configuration. Public login does not verify email/phone ownership. No full security audit or production deployment certification.
+
+The original private .env values are retained from the uploaded project. Copy your working laptop .env if later changes such as HF_TOKEN were not in the uploaded ZIP. Do not share secrets or publish the private ZIP.

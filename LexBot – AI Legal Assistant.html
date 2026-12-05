@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<!-- saved from url=(0022)http://127.0.0.1:5000/ -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LexBot – AI Legal Assistant</title>
+<link href="./LexBot – AI Legal Assistant_files/css2" rel="stylesheet">
+<style>
+  :root {
+    --ink:       #1a1207;
+    --gold:      #b8913a;
+    --gold-lt:   #d4aa5f;
+    --gold-pale: #f5edda;
+    --cream:     #fdf8ef;
+    --cream-2:   #f7f0e3;
+    --muted:     #7a6e5f;
+    --border:    #e0d4bb;
+    --urgent:    #c0392b;
+    --urgent-bg: #fdf2f0;
+    --chat-w:    780px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--ink);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 68px;
+    border-bottom: 2px solid var(--gold);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+
+  .logo-text h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    color: #fff;
+    letter-spacing: 0.5px;
+  }
+
+  .logo-text p {
+    font-size: 0.72rem;
+    color: var(--gold-lt);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .header-badges {
+    display: flex;
+    gap: 10px;
+  }
+
+  .badge {
+    background: rgba(184,145,58,0.15);
+    border: 1px solid rgba(184,145,58,0.4);
+    color: var(--gold-lt);
+    font-size: 0.72rem;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  main {
+    flex: 1;
+    display: flex;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+    padding: 1.5rem;
+    gap: 1.5rem;
+    align-items: flex-start;
+  }
+
+  /* ── SIDEBAR ── */
+  aside {
+    width: 260px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+  }
+
+  .card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    color: var(--ink);
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .quick-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    background: var(--cream-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.82rem;
+    color: var(--ink);
+    cursor: pointer;
+    margin-bottom: 6px;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .quick-btn:hover {
+    background: var(--gold-pale);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .quick-btn:last-child { margin-bottom: 0; }
+
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    padding: 4px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .info-row:last-child { border: none; }
+  .info-row .label { color: var(--muted); }
+  .info-row .val { font-weight: 500; color: var(--gold); }
+
+  /* ── CHAT AREA ── */
+  .chat-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    min-height: calc(100vh - 140px);
+    max-height: calc(100vh - 140px);
+  }
+
+  .chat-header {
+    background: var(--cream-2);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .chat-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .status-dot {
+    width: 9px;
+    height: 9px;
+    background: #27ae60;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px rgba(39,174,96,0.2);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(39,174,96,0.2); }
+    50%       { box-shadow: 0 0 0 6px rgba(39,174,96,0.05); }
+  }
+
+  .chat-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .chat-header p { font-size: 0.78rem; color: var(--muted); }
+
+  .clear-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 14px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .clear-btn:hover { border-color: var(--urgent); color: var(--urgent); }
+
+  /* ── MESSAGES ── */
+  #messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    scroll-behavior: smooth;
+  }
+
+  #messages::-webkit-scrollbar { width: 5px; }
+  #messages::-webkit-scrollbar-track { background: transparent; }
+  #messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .msg {
+    display: flex;
+    gap: 10px;
+    animation: fadeUp 0.3s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg.user { flex-direction: row-reverse; }
+
+  .avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .avatar.bot { background: var(--ink); color: var(--gold); font-size: 18px; }
+  .avatar.user { background: var(--gold); color: #fff; font-size: 13px; }
+
+  .bubble {
+    max-width: 75%;
+    padding: 0.85rem 1.1rem;
+    border-radius: 14px;
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+
+  .msg.bot .bubble {
+    background: var(--cream-2);
+    border: 1px solid var(--border);
+    border-top-left-radius: 4px;
+  }
+
+  .msg.user .bubble {
+    background: var(--ink);
+    color: #fff;
+    border-top-right-radius: 4px;
+  }
+
+  .msg.urgent .bubble {
+    background: var(--urgent-bg);
+    border-color: #e8a09a;
+  }
+
+  .bubble strong { color: var(--gold); }
+  .msg.user .bubble strong { color: var(--gold-lt); }
+  .bubble em { color: var(--muted); font-style: normal; font-size: 0.85em; }
+
+  .time-tag {
+    font-size: 0.7rem;
+    color: var(--muted);
+    align-self: flex-end;
+    margin-bottom: 2px;
+    white-space: nowrap;
+  }
+
+  .category-tag {
+    display: inline-block;
+    background: var(--gold-pale);
+    border: 1px solid var(--border);
+    color: var(--gold);
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-bottom: 6px;
+  }
+
+  /* ── TYPING ── */
+  .typing-indicator {
+    display: none;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .typing-indicator.active { display: flex; }
+
+  .typing-dots {
+    background: var(--cream-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    border-top-left-radius: 4px;
+    padding: 12px 16px;
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    background: var(--gold);
+    border-radius: 50%;
+    animation: bounce 1.2s infinite;
+  }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+    30%            { transform: translateY(-6px); opacity: 1; }
+  }
+
+  /* ── INPUT AREA ── */
+  .input-area {
+    border-top: 1px solid var(--border);
+    padding: 1rem 1.25rem;
+    background: var(--cream-2);
+  }
+
+  .input-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+  }
+
+  #userInput {
+    flex: 1;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 0.9rem;
+    font-family: 'DM Sans', sans-serif;
+    background: #fff;
+    color: var(--ink);
+    resize: none;
+    min-height: 48px;
+    max-height: 120px;
+    outline: none;
+    transition: border-color 0.2s;
+    overflow-y: auto;
+    line-height: 1.5;
+  }
+
+  #userInput:focus { border-color: var(--gold); }
+  #userInput::placeholder { color: var(--muted); }
+
+  #sendBtn {
+    width: 48px;
+    height: 48px;
+    background: var(--ink);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  #sendBtn:hover { background: var(--gold); }
+  #sendBtn svg { width: 20px; height: 20px; fill: #fff; }
+  #sendBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .input-hint {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 6px;
+    text-align: center;
+  }
+
+  /* ── DISCLAIMER ── */
+  .disclaimer {
+    background: #fffbf2;
+    border: 1px solid #e8d9a8;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 0.75rem;
+  }
+
+  /* ── WELCOME PROMPT ── */
+  .welcome-msg {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: var(--muted);
+  }
+
+  .welcome-msg .scale { font-size: 3rem; margin-bottom: 0.5rem; }
+  .welcome-msg h3 { font-family: 'Playfair Display', serif; color: var(--ink); margin-bottom: 0.5rem; }
+  .welcome-msg p { font-size: 0.85rem; }
+
+  @media (max-width: 768px) {
+    main { flex-direction: column; padding: 1rem; }
+    aside { width: 100%; }
+    .chat-container { min-height: 500px; }
+    .header-badges { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">⚖️</div>
+    <div class="logo-text">
+      <h1>AIDA</h1>
+      <p>AI Direct Advice</p>
+    </div>
+  </div>
+  <div class="header-badges">
+    <span class="badge">🔒 Confidential</span>
+    <span class="badge">⚖️ Indian Law</span>
+    <span class="badge">🤖 AI Powered</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- SIDEBAR -->
+  <aside>
+    <div class="card">
+      <h3>⚡ Quick Topics</h3>
+      <button class="quick-btn" onclick="sendQuick(&#39;What should I do if I get arrested?&#39;)">🚔 Got Arrested</button>
+      <button class="quick-btn" onclick="sendQuick(&#39;How do I file for divorce?&#39;)">💔 Divorce Process</button>
+      <button class="quick-btn" onclick="sendQuick(&#39;I have a property dispute&#39;)">🏠 Property Dispute</button>
+      <button class="quick-btn" onclick="sendQuick(&#39;I was wrongfully terminated from my job&#39;)">👔 Fired Unfairly</button>
+      <button class="quick-btn" onclick="sendQuick(&#39;Someone breached our contract&#39;)">📋 Contract Breach</button>
+      <button class="quick-btn" onclick="sendQuick(&#39;How much does it cost for a divorce case?&#39;)">💰 Check Fees</button>
+      <button class="quick-btn" onclick="sendQuick(&#39;What are tenant rights in India?&#39;)">🏘️ Tenant Rights</button>
+      <button class="quick-btn" onclick="sendQuick(&#39;Contact information and appointment&#39;)">📞 Contact / Book</button>
+    </div>
+
+    <div class="card">
+      <h3>📊 Session Info</h3>
+      <div class="info-row">
+        <span class="label">Session</span>
+        <span class="val" id="sessionId">Z4TPIZ</span>
+      </div>
+      <div class="info-row">
+        <span class="label">Questions</span>
+        <span class="val" id="msgCount">1</span>
+      </div>
+      <div class="info-row">
+        <span class="label">Data Source</span>
+        <span class="val">Excel KB</span>
+      </div>
+      <div class="info-row">
+        <span class="label">Status</span>
+        <span class="val">🟢 Online</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>⚠️ Disclaimer</h3>
+      <p style="font-size:0.78rem;color:var(--muted);line-height:1.5">
+        This chatbot provides <strong>general legal information</strong> only, not legal advice. 
+        For advice specific to your case, please consult our lawyer directly.
+      </p>
+    </div>
+  </aside>
+
+  <!-- CHAT WINDOW -->
+  <div class="chat-container">
+    <div class="chat-header">
+      <div class="chat-header-left">
+        <div class="status-dot"></div>
+        <div>
+          <h2>Legal Assistant</h2>
+          <p>Powered by Excel Knowledge Base + AI</p>
+        </div>
+      </div>
+      <button class="clear-btn" onclick="clearChat()">🗑 Clear Chat</button>
+    </div>
+
+    <div id="messages">
+      
+    <div class="msg user"><div class="time-tag">12:44 pm</div><div class="avatar user">YOU</div><div class="bubble">Hello</div></div><div class="msg bot"><div class="avatar bot">⚖️</div><div class="bubble">🙏 <strong>Namaste!</strong> Welcome to the office of <strong>our legal assistant</strong>.<br><br>I'm your AI Legal Assistant. I can help you with:<br><br>&nbsp;&nbsp;• 🔴 <strong>Criminal Law</strong> – Bail, FIR, Arrests<br>&nbsp;&nbsp;• 👨‍👩‍👧 <strong>Family Law</strong> – Divorce, Custody, Alimony<br>&nbsp;&nbsp;• 🏠 <strong>Property Law</strong> – Disputes, Rent, Wills<br>&nbsp;&nbsp;• 📋 <strong>Contract Law</strong> – Breach, Validity<br>&nbsp;&nbsp;• 👔 <strong>Employment Law</strong> – Termination, Harassment<br>&nbsp;&nbsp;• 💼 <strong>Tax Law</strong> – Income Tax, GST<br><br>Please describe your legal issue and I will guide you.</div><div class="time-tag">12:44 PM</div></div></div>
+
+    <div class="typing-indicator" id="typingIndicator">
+      <div class="avatar bot">⚖️</div>
+      <div class="typing-dots">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="input-row">
+        <textarea id="userInput" placeholder="Describe your legal issue… e.g. &#39;I was arrested last night, what are my rights?&#39;" rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)" style="height: auto;"></textarea>
+        <button id="sendBtn" onclick="sendMessage()" title="Send">
+          <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"></path></svg>
+        </button>
+      </div>
+      <div class="input-hint">Press <kbd>Enter</kbd> to send · <kbd>Shift+Enter</kbd> for new line</div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  // ── SESSION ──
+  const SESSION_ID = 'sess_' + Math.random().toString(36).slice(2, 10);
+  document.getElementById('sessionId').textContent = SESSION_ID.slice(5, 11).toUpperCase();
+  let msgCount = 0;
+
+  // ── RENDER MARKDOWN-LIKE FORMATTING ──
+  function formatText(text) {
+    return text
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g, '<em>$1</em>')
+      .replace(/\n/g, '<br>')
+      .replace(/•\s/g, '&nbsp;&nbsp;• ');
+  }
+
+  // ── ADD MESSAGE ──
+  function addMessage(text, role, category = '', urgent = false, time = '') {
+    const container = document.getElementById('messages');
+    // Remove welcome screen on first message
+    const welcome = container.querySelector('.welcome-msg');
+    if (welcome) welcome.remove();
+
+    const msg = document.createElement('div');
+    msg.className = `msg ${role}${urgent ? ' urgent' : ''}`;
+
+    const avatar = document.createElement('div');
+    avatar.className = `avatar ${role}`;
+    avatar.textContent = role === 'bot' ? '⚖️' : 'YOU';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+
+    if (role === 'bot' && category && category !== 'Greeting' && category !== 'Farewell') {
+      bubble.innerHTML = `<div class="category-tag">${category}</div>${formatText(text)}`;
+    } else {
+      bubble.innerHTML = formatText(text);
+    }
+
+    const timeTag = document.createElement('div');
+    timeTag.className = 'time-tag';
+    timeTag.textContent = time || new Date().toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'});
+
+    if (role === 'user') {
+      msg.append(timeTag, avatar, bubble);
+    } else {
+      msg.append(avatar, bubble, timeTag);
+    }
+
+    container.append(msg);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  // ── SEND MESSAGE ──
+  async function sendMessage() {
+    const input = document.getElementById('userInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    input.value = '';
+    input.style.height = 'auto';
+    document.getElementById('sendBtn').disabled = true;
+
+    addMessage(text, 'user');
+    msgCount++;
+    document.getElementById('msgCount').textContent = msgCount;
+
+    // Show typing
+    const typing = document.getElementById('typingIndicator');
+    typing.classList.add('active');
+    document.getElementById('messages').scrollTop = 9999;
+
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text, session_id: SESSION_ID })
+      });
+      const data = await res.json();
+      typing.classList.remove('active');
+      addMessage(data.response, 'bot', data.category, data.urgent, data.timestamp);
+    } catch (err) {
+      typing.classList.remove('active');
+      addMessage('⚠️ Connection error. Please check if the server is running.', 'bot', 'Error');
+    }
+
+    document.getElementById('sendBtn').disabled = false;
+    input.focus();
+  }
+
+  function sendQuick(text) {
+    document.getElementById('userInput').value = text;
+    sendMessage();
+  }
+
+  function clearChat() {
+    const container = document.getElementById('messages');
+    container.innerHTML = `
+      <div class="welcome-msg">
+        <div class="scale">⚖️</div>
+        <h3>Chat Cleared</h3>
+        <p>Start a new conversation below.</p>
+      </div>`;
+    msgCount = 0;
+    document.getElementById('msgCount').textContent = '0';
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }
+
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  }
+
+  // Auto-greet
+  window.addEventListener('load', () => {
+    setTimeout(() => sendQuick('Hello'), 600);
+  });
+</script>
+
+</body></html>

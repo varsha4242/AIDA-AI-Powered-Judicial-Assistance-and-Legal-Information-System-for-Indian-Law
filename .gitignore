@@ -1,0 +1,14 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Runtime/private data
+uploads/
+*.log
+data/*.lock
+data/users.xlsx.lock

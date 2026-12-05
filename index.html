@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LexBot – AI Legal Assistant</title>
+<meta name="csrf-token" content="{{ csrf_token }}">
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --ink:#1a1207;
+  --gold:#b8913a;
+  --gold-lt:#d4aa5f;
+  --gold-pale:#f5edda;
+  --cream:#fdf8ef;
+  --cream-2:#f7f0e3;
+  --muted:#7a6e5f;
+  --border:#e0d4bb;
+  --urgent:#c0392b;
+  --urgent-bg:#fdf2f0;
+}
+
+*, *::before, *::after {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+body {
+  font-family:'DM Sans', sans-serif;
+  color:white;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  background-image:url("/static/images/chat-bg.png");
+  background-size:contain;
+  background-position:top center;
+  background-repeat:no-repeat;
+  background-attachment:fixed;
+  background-color:#000;
+}
+
+header {
+  background:var(--ink);
+  padding:0 2rem;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  height:68px;
+  border-bottom:2px solid var(--gold);
+  position:sticky;
+  top:0;
+  z-index:100;
+}
+
+.logo {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.logo-icon {
+  width:40px;
+  height:40px;
+  background:var(--gold);
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:20px;
+}
+
+.logo-text h1 {
+  font-family:'Playfair Display', serif;
+  font-size:1.35rem;
+  color:#fff;
+  letter-spacing:0.5px;
+}
+
+.logo-text p {
+  font-size:0.72rem;
+  color:var(--gold-lt);
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+}
+
+.header-badges {
+  display:flex;
+  gap:10px;
+}
+
+.badge {
+  background:rgba(184,145,58,0.15);
+  border:1px solid rgba(184,145,58,0.4);
+  color:var(--gold-lt);
+  font-size:0.72rem;
+  padding:4px 12px;
+  border-radius:20px;
+}
+
+main {
+  flex:1;
+  display:flex;
+  max-width:1200px;
+  margin:0 auto;
+  width:100%;
+  padding:1.5rem;
+  gap:1.5rem;
+  align-items:flex-start;
+}
+
+aside {
+  width:260px;
+  flex-shrink:0;
+  display:flex;
+  flex-direction:column;
+  gap:1rem;
+}
+
+.card {
+  background:rgba(0,0,0,0.35) !important;
+  backdrop-filter:blur(6px) !important;
+  border:1px solid rgba(212,175,55,0.28) !important;
+  border-radius:12px;
+  padding:1.25rem;
+}
+
+.card h3 {
+  font-family:'Playfair Display', serif;
+  font-size:0.95rem;
+  color:#f5d78e !important;
+  margin-bottom:0.75rem;
+  padding-bottom:0.5rem;
+  border-bottom:1px solid var(--border);
+}
+
+.quick-btn {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  text-align:left;
+  background:rgba(0,0,0,0.35) !important;
+  color:white !important;
+  border:1px solid rgba(212,175,55,0.25) !important;
+  border-radius:8px;
+  padding:8px 12px;
+  font-size:0.82rem;
+  cursor:pointer;
+  margin-bottom:6px;
+  font-family:'DM Sans', sans-serif;
+}
+
+.quick-btn:hover {
+  background:rgba(212,175,55,0.16) !important;
+  color:#f5d78e !important;
+}
+
+/* PREVIOUS JUDICIAL CASES */
+
+.case-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px;
+    margin-top: 8px;
+    border: 1px solid rgba(212,175,55,0.3);
+    border-radius: 8px;
+    background: rgba(0,0,0,0.3);
+}
+
+.case-open-btn {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+    background: transparent;
+    border: none;
+    color: white;
+    cursor: pointer;
+    padding: 6px;
+}
+
+.case-open-btn:hover {
+    color: #f5d78e;
+}
+
+.case-menu {
+    position: relative;
+}
+
+.case-menu summary {
+    cursor: pointer;
+    color: #d4af37;
+    font-size: 22px;
+    padding: 2px 8px;
+    list-style: none;
+}
+
+.case-menu-options {
+    position: absolute;
+    right: 0;
+    top: 30px;
+    z-index: 200;
+    min-width: 130px;
+    background: #17130c;
+    border: 1px solid #b8913a;
+    border-radius: 8px;
+    padding: 5px;
+}
+
+.case-menu-options button {
+    display: block;
+    width: 100%;
+    padding: 9px;
+    text-align: left;
+    color: white;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+.case-menu-options button:hover {
+    background: rgba(212,175,55,0.2);
+}
+
+.case-menu-options .delete-case-btn {
+    color: #ff7777;
+}
+
+.info-row {
+  display:flex;
+  justify-content:space-between;
+  font-size:0.8rem;
+  padding:4px 0;
+  border-bottom:1px dashed var(--border);
+}
+
+.info-row:last-child {
+  border:none;
+}
+
+.info-row .label {
+  color:white !important;
+}
+
+.info-row .val {
+  font-weight:500;
+  color:#d4af37 !important;
+}
+
+.chat-container {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  background:rgba(0,0,0,0.38) !important;
+  backdrop-filter:blur(6px) !important;
+  border:1px solid rgba(212,175,55,0.28) !important;
+  border-radius:16px;
+  overflow:hidden;
+  min-height:calc(100vh - 140px);
+  max-height:calc(100vh - 140px);
+}
+
+.chat-header {
+  background:rgba(0,0,0,0.25) !important;
+  border-bottom:1px solid rgba(212,175,55,0.28) !important;
+  padding:1rem 1.5rem;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+
+.chat-header-left {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.status-dot {
+  width:9px;
+  height:9px;
+  background:#27ae60;
+  border-radius:50%;
+}
+
+.chat-header h2 {
+  font-family:'Playfair Display', serif;
+  font-size:1rem;
+  color:#f5d78e !important;
+}
+
+.chat-header p {
+  font-size:0.78rem;
+  color:white !important;
+}
+
+.clear-btn {
+  background:none;
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:5px 14px;
+  font-size:0.78rem;
+  cursor:pointer;
+  color:white;
+  font-family:'DM Sans', sans-serif;
+}
+
+.clear-btn:hover {
+  border-color:var(--urgent);
+  color:var(--urgent);
+}
+
+#messages {
+  flex:1;
+  overflow-y:auto;
+  padding:1.5rem;
+  display:flex;
+  flex-direction:column;
+  gap:1.25rem;
+  scroll-behavior:smooth;
+}
+
+.msg {
+  display:flex;
+  gap:10px;
+}
+
+.msg.user {
+  flex-direction:row-reverse;
+}
+
+.avatar {
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:16px;
+  font-weight:600;
+}
+
+.avatar.bot {
+  background:var(--ink);
+  color:var(--gold);
+  font-size:18px;
+}
+
+.avatar.user {
+  background:var(--gold);
+  color:#fff;
+  font-size:13px;
+}
+
+.bubble {
+  max-width:75%;
+  padding:0.85rem 1.1rem;
+  border-radius:14px;
+  font-size:0.9rem;
+  line-height:1.65;
+}
+
+.msg.bot .bubble {
+  background:rgba(15,15,15,0.75) !important;
+  color:white !important;
+  border:1px solid rgba(212,175,55,0.22) !important;
+  border-top-left-radius:4px;
+}
+
+.msg.user .bubble {
+  background:rgba(20,12,5,0.86) !important;
+  color:white !important;
+  border:1px solid rgba(212,175,55,0.20) !important;
+  border-top-right-radius:4px;
+}
+
+.category-tag {
+  display:inline-block;
+  background:rgba(212,175,55,0.15) !important;
+  color:#f5d78e !important;
+  border:1px solid rgba(212,175,55,0.28) !important;
+  font-size:0.7rem;
+  padding:2px 8px;
+  border-radius:10px;
+  margin-bottom:6px;
+}
+
+.time-tag {
+  font-size:0.7rem;
+  color:#eee;
+  align-self:flex-end;
+  margin-bottom:2px;
+  white-space:nowrap;
+}
+
+.typing-indicator {
+  display:none;
+  gap:10px;
+  align-items:flex-start;
+  padding:0 1.5rem 1rem;
+}
+
+.typing-indicator.active {
+  display:flex;
+}
+
+.typing-dots {
+  background:rgba(15,15,15,0.75) !important;
+  border:1px solid rgba(212,175,55,0.25) !important;
+  border-radius:14px;
+  border-top-left-radius:4px;
+  padding:12px 16px;
+  display:flex;
+  gap:5px;
+}
+
+.dot {
+  width:7px;
+  height:7px;
+  background:var(--gold);
+  border-radius:50%;
+}
+
+.input-area {
+  border-top:1px solid rgba(212,175,55,0.28) !important;
+  padding:1rem 1.25rem;
+  background:rgba(0,0,0,0.18) !important;
+}
+
+.input-row {
+  display:flex;
+  gap:10px;
+  align-items:flex-end;
+}
+
+#userInput {
+  flex:1;
+  border:1.5px solid rgba(212,175,55,0.35) !important;
+  border-radius:12px;
+  padding:12px 16px;
+  font-size:0.9rem;
+  font-family:'DM Sans', sans-serif;
+  background:rgba(0,0,0,0.28) !important;
+  color:white !important;
+  resize:none;
+  min-height:48px;
+  max-height:120px;
+  outline:none;
+  overflow-y:auto;
+  line-height:1.5;
+}
+
+#userInput::placeholder {
+  color:#dcdcdc !important;
+}
+
+#voiceBtn,
+.uploadBtn,
+#sendBtn {
+  width:48px;
+  height:48px;
+  border:none;
+  border-radius:12px;
+  color:white;
+  font-size:20px;
+  cursor:pointer;
+  flex-shrink:0;
+}
+
+#voiceBtn {
+  background:#b8913a;
+}
+
+.uploadBtn {
+  background:#6b4a16;
+}
+
+#sendBtn {
+  background:var(--ink);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+#voiceBtn:hover {
+  background:#9c7727;
+}
+
+.uploadBtn:hover {
+  background:#8a641f;
+}
+
+#sendBtn:hover {
+  background:var(--gold);
+}
+
+#sendBtn svg {
+  width:20px;
+  height:20px;
+  fill:#fff;
+}
+
+#documentInput {
+  display:none;
+}
+
+.judge-voice-controls{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:8px;color:#f6e7c8;font-size:12px}
+.judge-voice-controls input{accent-color:#b8913a}
+.judge-replay{margin-top:9px;border:1px solid #b8913a;border-radius:8px;padding:5px 10px;background:#382b18;color:#f8e3b3;cursor:pointer}
+
+.input-hint {
+  font-size:0.72rem;
+  color:#eeeeee !important;
+  margin-top:6px;
+  text-align:center;
+}
+
+.welcome-msg {
+  text-align:center;
+  padding:2rem 1rem;
+  color:white !important;
+}
+
+.welcome-msg .scale {
+  font-size:3rem;
+  margin-bottom:0.5rem;
+}
+
+.welcome-msg h3 {
+  font-family:'Playfair Display', serif;
+  color:#f5d78e !important;
+  margin-bottom:0.5rem;
+}
+
+.welcome-msg p {
+  font-size:0.85rem;
+  color:white !important;
+}
+
+.card p,
+.card span {
+  color:white !important;
+}
+
+@media (max-width:768px) {
+  main {
+    flex-direction:column;
+    padding:1rem;
+  }
+
+  aside {
+    width:100%;
+  }
+
+  .chat-container {
+    min-height:500px;
+  }
+
+  .header-badges {
+    display:none;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">⚖️</div>
+    <div class="logo-text">
+      <h1>AIDA</h1>
+      <p>AI Direct Advice</p>
+    </div>
+  </div>
+
+  <div style="display:flex; gap:10px; align-items:center;">
+    <div class="header-badges">
+      <span class="badge">🔒 Judge view</span>
+      <span class="badge">⚖️ Indian Law</span>
+      <span class="badge">🤖 AI Powered</span>
+    </div>
+
+    <a href="/public" style="color:#d4af37">Public view</a>
+    <a href="/logout">
+      <button style="background:red;color:white;border:none;padding:10px 16px;border-radius:8px;cursor:pointer;font-weight:bold;">
+        Logout
+      </button>
+    </a>
+  </div>
+</header>
+
+<main>
+
+<aside>
+  <div class="card">
+    <h3>⚡ Quick Topics</h3>
+    <button class="quick-btn" onclick="sendQuick('ongoing case 1')">📂 Ongoing Case 1</button>
+    <button class="quick-btn" onclick="sendQuick('Property dispute between brothers regarding inherited land in Mysuru')">🏠 Property Dispute</button>
+    <button class="quick-btn" onclick="sendQuick('Wife filed for divorce under Hindu Marriage Act citing cruelty and domestic violence')">💔 Divorce Case</button>
+    <button class="quick-btn" onclick="sendQuick('Cheque bounce case under Section 138 NI Act unpaid loan amount')">💰 Cheque Bounce</button>
+    <button class="quick-btn" onclick="sendQuick('Dowry harassment complaint against husband and in-laws')">⚖️ Dowry Harassment</button>
+    <button class="quick-btn" onclick="sendQuick('Cyber fraud through fake UPI payment link')">💻 Cyber Fraud</button>
+    <button class="quick-btn" onclick="sendQuick('IPC 420')">📘 IPC 420</button>
+    <button class="quick-btn" onclick="sendQuick('help')">❓ Help</button>
+  </div>
+
+  <div class="card">
+    <h3>📊 Session Info</h3>
+    <div class="info-row">
+      <span class="label">Session</span>
+      <span class="val" id="sessionId">Loading…</span>
+    </div>
+    <div class="info-row">
+      <span class="label">Questions</span>
+      <span class="val" id="msgCount">0</span>
+    </div>
+    <div class="info-row">
+      <span class="label">Data Source</span>
+      <span class="val">CSV + Excel</span>
+    </div>
+    <div class="info-row">
+      <span class="label">Status</span>
+      <span class="val">🟢 Online</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>⚠️ Disclaimer</h3>
+    <p style="font-size:0.78rem;line-height:1.5">
+      This chatbot provides <strong>general legal information</strong> only, not final legal advice.
+      For advice specific to your case, please consult a lawyer.
+    </p>
+  </div>
+  <div class="card" id="jurissenseJudgeLinks">
+    <h3>⚖️ JurisSense AI</h3>
+    <p style="font-size:0.78rem;line-height:1.5;margin:6px 0 10px">Independent interview archive · judge review</p>
+    <button class="quick-btn" type="button" onclick="openJurisSenseReview('history')">📁 Interview History</button>
+    <button class="quick-btn" type="button" onclick="openJurisSenseReview('reports')">📄 Interview Reports</button>
+  </div>
+</aside>
+
+<div class="chat-container">
+
+  <div class="chat-header">
+    <div class="chat-header-left">
+      <div class="status-dot"></div>
+      <div>
+        <h2>Legal Assistant</h2>
+        <p>Disposed Case Search + Indian Law Dataset + AI</p>
+      </div>
+    </div>
+
+    <button class="clear-btn" onclick="clearChat()">🗑 Clear Chat</button>
+  </div>
+
+  <div id="messages">
+    <div class="welcome-msg">
+      <div class="scale">⚖️</div>
+      <h3>Welcome to AIDA</h3>
+      <p>Enter ongoing case details, type ongoing case number, or upload a legal document.</p>
+    </div>
+  </div>
+
+  <div class="typing-indicator" id="typingIndicator">
+    <div class="avatar bot">⚖️</div>
+    <div class="typing-dots">
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+  </div>
+
+  <div class="input-area">
+    <div class="input-row">
+      <textarea
+        id="userInput"
+        placeholder="Type ongoing case details… e.g. 'Property dispute between brothers regarding inherited land'"
+        rows="1"
+        onkeydown="handleKey(event)"
+        oninput="autoResize(this)"
+      ></textarea>
+
+      <select id="languageSelect" style="
+        height:48px;
+        border-radius:10px;
+        padding:0 10px;
+        background:#1f1f1f;
+        color:white;
+        border:1px solid #b8913a;
+        ">
+
+        <option value="auto">🌐 Auto</option>
+        <option value="en">English</option>
+        <option value="hi">Hindi</option>
+        <option value="kn">Kannada</option>
+        <option value="ta">Tamil</option>
+        <option value="te">Telugu</option>
+        <option value="ml">Malayalam</option>
+        
+        
+        
+        
+        
+        
+
+        </select>
+
+      <button id="voiceBtn" onclick="startVoiceInput()" title="Voice Input">🎤</button>
+
+      <input type="file" id="documentInput" accept=".pdf,.docx,.txt" onchange="uploadDocument()">
+
+      <button class="uploadBtn" onclick="document.getElementById('documentInput').click()" title="Upload Document">📄</button>
+
+      <button id="sendBtn" onclick="sendMessage()" title="Send">
+        <svg viewBox="0 0 24 24">
+          <path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="input-hint">
+      Press <kbd>Enter</kbd> to send · <kbd>Shift+Enter</kbd> for new line · 📄 Upload PDF/DOCX/TXT
+    </div>
+    <div class="judge-voice-controls"><label><input id="judgeReadAnswer" type="checkbox" checked> Read answers aloud</label><button type="button" onclick="stopJudgeVoice()">Stop voice</button><span id="judgeVoiceStatus" role="status">Select a language, then tap the microphone to ask a question.</span></div>
+  </div>
+
+</div>
+
+</main>
+<!-- =========================================
+     PREVIOUS JUDICIAL CASES
+     ========================================= -->
+
+<div class="card">
+
+  <h3>📂 Previous Judicial Cases</h3>
+
+  <button
+    class="quick-btn"
+    onclick="createNewCase()">
+    ➕ New Judicial Case
+  </button>
+
+  <div
+    id="sessionList"
+    style="margin-top:10px;">
+    Loading cases...
+  </div>
+
+</div>
+
+<script>
+  
+let SESSION_ID = null;
+
+/* =========================================================
+   CREATE A NEW JUDICIAL CASE
+   ========================================================= */
+
+async function createNewSession() {
+
+  const response = await aidaFetch('/api/sessions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      title: 'New Judicial Case'
+    })
+  });
+
+  const data = await response.json();
+
+  if (!response.ok || data.error) {
+    throw new Error(
+      data.error || 'Could not create judicial session.'
+    );
+  }
+
+  SESSION_ID = data.id;
+
+  document.getElementById('sessionId').textContent =
+    SESSION_ID
+      .replace('case_', '')
+      .slice(0, 6)
+      .toUpperCase();
+
+  console.log(
+    'New judicial session created:',
+    SESSION_ID
+  );
+
+  return data;
+}
+
+
+/* =========================================================
+   LOAD AN EXISTING JUDICIAL CASE
+   ========================================================= */
+
+async function loadSession(sessionId) {
+
+  try {
+
+    console.log(
+      'Loading judicial session:',
+      sessionId
+    );
+
+    const response = await fetch(
+      `/api/sessions/${encodeURIComponent(sessionId)}`
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || data.error) {
+
+      throw new Error(
+        data.error ||
+        'Could not load judicial session.'
+      );
+    }
+
+    /* -----------------------------------------
+       SET CURRENT SESSION
+       ----------------------------------------- */
+
+    SESSION_ID = data.session_id;
+
+    console.log(
+      'Judicial session loaded:',
+      SESSION_ID
+    );
+
+
+    /* -----------------------------------------
+       CLEAR CURRENT CHAT SCREEN
+       ----------------------------------------- */
+
+    const container =
+      document.getElementById('messages');
+
+    container.innerHTML = '';
+
+    msgCount = 0;
+
+
+    /* -----------------------------------------
+       RESTORE PREVIOUS CONVERSATION
+       ----------------------------------------- */
+
+    if (
+      data.messages &&
+      data.messages.length > 0
+    ) {
+
+      for (
+        const message of data.messages
+      ) {
+
+        /* -------------------------------
+           RESTORE USER MESSAGE
+           ------------------------------- */
+
+        if (message.user) {
+
+          addMessage(
+            message.user,
+            'user',
+            '',
+            false,
+            message.time
+          );
+
+          msgCount++;
+        }
+
+
+        /* -------------------------------
+           RESTORE AI RESPONSE
+           ------------------------------- */
+
+        if (message.bot) {
+
+          const bubble = addMessage(
+            message.bot,
+            'bot',
+            message.category || '',
+            false,
+            message.time
+          );
+
+          /*
+             Add replay button for old
+             AI responses.
+          */
+
+          judgeReplay(
+            bubble,
+            message.bot,
+            judgeLocale()
+          );
+        }
+      }
+
+    } else {
+
+      /* -------------------------------------
+         NO PREVIOUS MESSAGES
+         ------------------------------------- */
+
+      container.innerHTML = `
+        <div class="welcome-msg">
+          <div class="scale">⚖️</div>
+          <h3>Judicial Case</h3>
+          <p>
+            This case has no previous conversation.
+          </p>
+        </div>
+      `;
+    }
+
+
+    /* -----------------------------------------
+       UPDATE MESSAGE COUNT
+       ----------------------------------------- */
+
+    document.getElementById(
+      'msgCount'
+    ).textContent = msgCount;
+
+
+    /* -----------------------------------------
+       UPDATE SESSION ID DISPLAY
+       ----------------------------------------- */
+
+    document.getElementById(
+      'sessionId'
+    ).textContent =
+      SESSION_ID
+        .replace('case_', '')
+        .slice(0, 6)
+        .toUpperCase();
+
+
+    /* -----------------------------------------
+       SHOW SAVED DOCUMENTS
+       ----------------------------------------- */
+
+    if (
+      data.documents &&
+      data.documents.length > 0
+    ) {
+
+      let documentList =
+        data.documents
+          .map(
+            doc => `📄 ${doc.filename}`
+          )
+          .join('\n');
+
+      addMessage(
+        "📚 Documents attached to this judicial case:\n\n" +
+        documentList +
+        "\n\n" +
+        "These documents are available when you continue this case.",
+        'bot',
+        'Saved Case Documents'
+      );
+    }
+
+
+    console.log(
+      'Messages restored:',
+      data.messages
+        ? data.messages.length
+        : 0
+    );
+
+    console.log(
+      'Documents restored:',
+      data.documents
+        ? data.documents.length
+        : 0
+    );
+
+
+    return data;
+
+  } catch (error) {
+
+    console.error(
+      'LOAD SESSION ERROR:',
+      error
+    );
+
+    addMessage(
+      '⚠️ Could not load this judicial case.',
+      'bot',
+      'Session Error'
+    );
+
+    throw error;
+  }
+}
+
+
+/* =========================================================
+   INITIALIZE JUDICIAL SESSION
+   ========================================================= */
+
+async function initializeSession() {
+
+  try {
+
+    /*
+       First ask Flask for existing cases.
+    */
+
+    const response =
+      await aidaFetch('/api/sessions');
+
+    const sessions =
+      await response.json();
+
+    if (!response.ok || sessions.error) {
+
+      throw new Error(
+        sessions.error ||
+        'Could not load judicial sessions.'
+      );
+    }
+
+
+    /* -----------------------------------------
+       IF PREVIOUS CASES EXIST
+       ----------------------------------------- */
+
+    if (sessions.length > 0) {
+
+      /*
+         sessions[0] should be the most recently
+         updated case because the backend sorts
+         them by updated_at DESC.
+      */
+
+      SESSION_ID =
+        sessions[0].id;
+
+      await loadSession(
+        SESSION_ID
+      );
+
+      console.log(
+        'Most recent judicial case resumed:',
+        SESSION_ID
+      );
+
+      return;
+    }
+
+
+    /* -----------------------------------------
+       IF NO CASE EXISTS
+       ----------------------------------------- */
+
+    await createNewSession();
+
+  } catch (error) {
+
+    console.error(
+      'SESSION INITIALIZATION ERROR:',
+      error
+    );
+
+    document.getElementById(
+      'sessionId'
+    ).textContent = 'ERROR';
+
+    addMessage(
+      '⚠️ Could not load your judicial cases. Please refresh the page.',
+      'bot',
+      'Session Error'
+    );
+  }
+}
+/* =========================================================
+   LOAD LIST OF PREVIOUS JUDICIAL CASES
+   ========================================================= */
+
+async function loadSessionList() {
+
+    const container = document.getElementById('sessionList');
+
+    if (!container) return;
+
+    try {
+
+        const response = await aidaFetch('/api/sessions');
+        const sessions = await response.json();
+
+        if (!response.ok || sessions.error) {
+            throw new Error(sessions.error || 'Could not load cases.');
+        }
+
+        container.innerHTML = '';
+
+        if (!sessions.length) {
+            container.textContent = 'No previous judicial cases.';
+            return;
+        }
+
+        sessions.forEach(session => {
+
+            const row = document.createElement('div');
+            row.className = 'case-row';
+
+            const openButton = document.createElement('button');
+            openButton.type = 'button';
+            openButton.className = 'case-open-btn';
+            openButton.textContent =
+                '📁 ' + (session.title || 'Judicial Case');
+
+            openButton.onclick = () => openExistingSession(session.id);
+
+            const menu = document.createElement('details');
+            menu.className = 'case-menu';
+
+            const trigger = document.createElement('summary');
+            trigger.textContent = '⋮';
+
+            const options = document.createElement('div');
+            options.className = 'case-menu-options';
+
+            const rename = document.createElement('button');
+            rename.type = 'button';
+            rename.textContent = '✏️ Rename';
+
+            rename.onclick = () => {
+                menu.open = false;
+                renameSession(session.id, session.title || 'Judicial Case');
+            };
+
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'delete-case-btn';
+            remove.textContent = '🗑 Delete';
+
+            remove.onclick = () => {
+                menu.open = false;
+                deleteSession(session.id, session.title || 'Judicial Case');
+            };
+
+            options.append(rename, remove);
+            menu.append(trigger, options);
+            row.append(openButton, menu);
+
+            container.appendChild(row);
+        });
+
+    } catch (error) {
+
+        console.error('SESSION LIST ERROR:', error);
+
+        container.textContent = 'Could not load previous cases.';
+    }
+}
+
+
+/* =========================================================
+   OPEN A SELECTED EXISTING CASE
+   ========================================================= */
+
+async function openExistingSession(sessionId) {
+
+  try {
+
+    await loadSession(
+      sessionId
+    );
+
+    /*
+       Refresh case list so the currently
+       selected case remains available.
+    */
+
+    await loadSessionList();
+
+  } catch (error) {
+
+    console.error(
+      'OPEN SESSION ERROR:',
+      error
+    );
+
+    addMessage(
+      '⚠️ Could not open the selected judicial case.',
+      'bot',
+      'Session Error'
+    );
+  }
+}
+  
+async function renameSession(sessionId, currentTitle) {
+
+    const newTitle = prompt(
+        "Enter the new judicial case name:",
+        currentTitle
+    );
+
+    if (newTitle === null) return;
+
+    const title = newTitle.trim();
+
+    if (!title) {
+        alert("Case name cannot be empty.");
+        return;
+    }
+
+    try {
+        const response = await aidaFetch(
+            `/api/sessions/${encodeURIComponent(sessionId)}/rename`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ title })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || data.error) {
+            throw new Error(data.error || "Rename failed.");
+        }
+
+        await loadSessionList();
+
+        alert("Judicial case renamed successfully!");
+
+    } catch (error) {
+        console.error("RENAME ERROR:", error);
+        alert(error.message);
+    }
+}
+
+async function deleteSession(sessionId, title) {
+
+    const confirmed = confirm(
+        `Are you sure you want to permanently delete "${title}"?\n\nThis will delete its messages and uploaded documents.`
+    );
+
+    if (!confirmed) return;
+
+    try {
+        const response = await aidaFetch(
+            `/api/sessions/${encodeURIComponent(sessionId)}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || data.error) {
+            throw new Error(data.error || "Delete failed.");
+        }
+
+        if (SESSION_ID === sessionId) {
+
+            SESSION_ID = null;
+
+            await createNewCase();
+
+        } else {
+
+            await loadSessionList();
+        }
+
+        alert("Judicial case deleted successfully!");
+
+    } catch (error) {
+        console.error("DELETE ERROR:", error);
+        alert(error.message);
+    }
+}
+
+/* =========================================================
+   CREATE A BRAND NEW JUDICIAL CASE
+   ========================================================= */
+
+async function createNewCase() {
+
+  try {
+
+    const data =
+      await createNewSession();
+
+    /*
+       Clear only the visible chat.
+       The database is NOT deleted.
+    */
+
+    const container =
+      document.getElementById('messages');
+
+    container.innerHTML = `
+      <div class="welcome-msg">
+        <div class="scale">⚖️</div>
+        <h3>New Judicial Case</h3>
+        <p>
+          Enter case details or upload a legal document.
+        </p>
+      </div>
+    `;
+
+    msgCount = 0;
+
+    document.getElementById(
+      'msgCount'
+    ).textContent = '0';
+
+    /*
+       Refresh previous-case list.
+    */
+
+    await loadSessionList();
+
+    console.log(
+      'Created new judicial case:',
+      data.id
+    );
+
+  } catch (error) {
+
+    console.error(
+      'CREATE NEW CASE ERROR:',
+      error
+    );
+
+    addMessage(
+      '⚠️ Could not create a new judicial case.',
+      'bot',
+      'Session Error'
+    );
+  }
+}
+
+function formatText(text) {
+  return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+    .replace(/\n/g, '<br>')
+    .replace(/•\s/g, '&nbsp;&nbsp;• ');
+}
+
+function addMessage(text, role, category = '', urgent = false, time = '') {
+  const container = document.getElementById('messages');
+
+  const welcome = container.querySelector('.welcome-msg');
+  if (welcome) welcome.remove();
+
+  const msg = document.createElement('div');
+  msg.className = `msg ${role}${urgent ? ' urgent' : ''}`;
+
+  const avatar = document.createElement('div');
+  avatar.className = `avatar ${role}`;
+  avatar.textContent = role === 'bot' ? '⚖️' : 'YOU';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+
+  if (role === 'bot' && category && category !== 'Greeting' && category !== 'Farewell') {
+    bubble.innerHTML = `<div class="category-tag">${formatText(category)}</div>${formatText(text)}`;
+  } else {
+    bubble.innerHTML = formatText(text);
+  }
+
+  const timeTag = document.createElement('div');
+  timeTag.className = 'time-tag';
+  timeTag.textContent = time || new Date().toLocaleTimeString('en-IN', {
+    hour:'2-digit',
+    minute:'2-digit'
+  });
+
+  if (role === 'user') {
+    msg.append(timeTag, avatar, bubble);
+  } else {
+    msg.append(avatar, bubble, timeTag);
+  }
+
+  container.append(msg);
+  container.scrollTop = container.scrollHeight;
+  return bubble;
+}
+
+const judgeLocales={en:'en-IN',hi:'hi-IN',kn:'kn-IN',ta:'ta-IN',te:'te-IN',ml:'ml-IN',mr:'mr-IN',bn:'bn-IN',gu:'gu-IN',pa:'pa-IN',or:'or-IN',ur:'ur-IN'};
+let judgeRecognition=null;
+const voiceStatus=document.getElementById('judgeVoiceStatus');
+document.getElementById('languageSelect').addEventListener('change',()=>{AidaSpeech.stop();if(judgeRecognition)judgeRecognition.stop()});
+let judgeVoiceQuestion=false;let judgeSpeechGeneration=0;
+function stopJudgeVoice(){AidaSpeech.stop();judgeSpeechGeneration++;if("speechSynthesis" in window)window.speechSynthesis.cancel();voiceStatus.textContent="Voice stopped."}
+document.getElementById("userInput").addEventListener("input",()=>judgeVoiceQuestion=false);
+function judgeLocale(){const chosen=document.getElementById('languageSelect').value;return judgeLocales[chosen]||'en-IN'}
+function prepareJudgeSpeech(){if(!('speechSynthesis' in window)||!document.getElementById('judgeReadAnswer').checked)return;window.speechSynthesis.cancel();window.speechSynthesis.getVoices();const silent=new SpeechSynthesisUtterance(' ');silent.volume=0;window.speechSynthesis.speak(silent)}
+function speakJudgeAnswer(text,locale=judgeLocale(),force=false){if(!force&&!document.getElementById('judgeReadAnswer').checked)return;AidaSpeech.play(text,locale,voiceStatus)}
+function judgeReplay(bubble,text,locale){const button=document.createElement('button');button.type='button';button.className='judge-replay';button.textContent='▶ Listen to answer';button.setAttribute('aria-label','Read this answer aloud');button.addEventListener('click',()=>speakJudgeAnswer(text,locale,true));bubble.append(button)}
+
+async function sendMessage() {
+    if (!SESSION_ID) {
+    addMessage(
+      '⚠️ Judicial session is still loading. Please wait a moment and try again.',
+      'bot',
+      'Session Error'
+    );
+    return;
+  }
+  const input = document.getElementById('userInput');
+  const text = input.value.trim();
+
+  if (!text) return;
+  if(document.getElementById('sendBtn').disabled)return;
+  prepareJudgeSpeech();
+  const shouldSpeak=judgeVoiceQuestion;judgeVoiceQuestion=false;
+  const spokenLocale=judgeLocale();
+
+  input.value = '';
+  input.style.height = 'auto';
+  document.getElementById('sendBtn').disabled = true;
+
+  addMessage(text, 'user');
+
+  msgCount++;
+  document.getElementById('msgCount').textContent = msgCount;
+
+  const typing = document.getElementById('typingIndicator');
+  typing.classList.add('active');
+
+  try {
+    const res = await aidaFetch('/api/chat', {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json' },
+      body:JSON.stringify({
+        message:text,
+        session_id:SESSION_ID,
+        language: document.getElementById("languageSelect").value
+      })
+    });
+
+    if (!res.ok && !res.headers.get('content-type')?.includes('application/json')) {
+      throw new Error(`Server returned HTTP ${res.status}`);
+    }
+    const data = await res.json();
+
+    typing.classList.remove('active');
+
+    if (data.error) {
+      addMessage('⚠️ ' + data.error, 'bot', 'Error');
+    } else {
+      const bubble=addMessage(data.response, 'bot', data.category, data.urgent, data.timestamp);
+      const responseLocale=judgeLocales[data.language]||spokenLocale;
+      if(data.sources?.length){const details=document.createElement('details');const summary=document.createElement('summary');summary.textContent='View legal sources';details.append(summary);for(const source of data.sources){if(source.url){const a=document.createElement('a');a.href=source.url;a.textContent=source.name;a.target='_blank';a.rel='noopener noreferrer';details.append(a,document.createElement('br'))}}bubble.append(details)}
+      judgeReplay(bubble,data.response,responseLocale);
+      if(shouldSpeak)speakJudgeAnswer(data.response,responseLocale);
+    }
+
+  } catch (err) {
+    typing.classList.remove('active');
+    addMessage('⚠️ The chat request failed. Check the CMD window for the error, then restart the app.', 'bot', 'Error');
+  }
+
+  document.getElementById('sendBtn').disabled = false;
+  input.focus();
+}
+
+async function uploadDocument() {
+    if (!SESSION_ID) {
+    addMessage(
+      '⚠️ Judicial session is not ready. Please wait and try again.',
+      'bot',
+      'Session Error'
+    );
+    return;
+  }
+  const fileInput = document.getElementById('documentInput');
+  const file = fileInput.files[0];
+
+  if (!file) {
+    alert('Please select a document first.');
+    return;
+  }
+
+  addMessage('📄 Uploaded document: ' + file.name, 'user');
+
+  msgCount++;
+  document.getElementById('msgCount').textContent = msgCount;
+
+  const typing = document.getElementById('typingIndicator');
+  typing.classList.add('active');
+
+  const formData = new FormData();
+
+  formData.append('document', file);
+  formData.append('session_id', SESSION_ID);
+
+  try {
+    const response = await aidaFetch('/api/upload-document', {
+      method:'POST',
+      body:formData
+    });
+
+    const data = await response.json();
+
+    typing.classList.remove('active');
+
+    if (data.error) {
+      addMessage('⚠️ ' + data.error, 'bot', 'Upload Error');
+    } else {
+      addMessage(data.response, 'bot', data.category, data.urgent, data.timestamp);
+    }
+
+  } catch (error) {
+    typing.classList.remove('active');
+    addMessage('⚠️ Document upload failed. Please check server.', 'bot', 'Error');
+  }
+
+  fileInput.value = '';
+}
+
+function sendQuick(text) {
+  document.getElementById('userInput').value = text;
+  sendMessage();
+}
+
+function clearChat() {
+  const container = document.getElementById('messages');
+
+  container.innerHTML = `
+    <div class="welcome-msg">
+      <div class="scale">⚖️</div>
+      <h3>Chat Cleared</h3>
+      <p>Start a new conversation below.</p>
+    </div>
+  `;
+
+  msgCount = 0;
+  document.getElementById('msgCount').textContent = '0';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function startVoiceInput() {
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if (!Recognition) {
+    voiceStatus.textContent='Microphone input is unavailable in this browser. You can type instead.';
+    return;
+  }
+  if(judgeRecognition){judgeRecognition.stop();return}
+  prepareJudgeSpeech();
+  const recognition=new Recognition();judgeRecognition=recognition;
+  recognition.lang=judgeLocale();recognition.continuous=false;recognition.interimResults=true;
+  recognition.onresult=(event)=>{let transcript='';let finished=false;
+    for(let i=0;i<event.results.length;i++){transcript+=event.results[i][0].transcript;finished=finished||event.results[i].isFinal}
+    document.getElementById('userInput').value=transcript;
+    if(finished&&transcript.trim()){voiceStatus.textContent='Question captured. Finding an answer…';judgeVoiceQuestion=true;sendMessage()}
+  };
+  recognition.onerror=(event)=>{voiceStatus.textContent=event.error==='not-allowed'?'Allow microphone access and try again.':`Speech input unavailable: ${event.error}`};
+  recognition.onend=()=>{judgeRecognition=null;document.getElementById('voiceBtn').textContent='🎤'};
+  try{recognition.start();document.getElementById('voiceBtn').textContent='🔴';voiceStatus.textContent='Listening…'}
+  catch(error){judgeRecognition=null;voiceStatus.textContent='Could not start the microphone.'}
+}
+
+window.addEventListener('load', async () => {
+
+  console.log(
+    'AIDA Judicial Assistant loading...'
+  );
+
+  await initializeSession();
+
+  await loadSessionList();
+
+  console.log(
+    'AIDA Judicial Assistant ready.'
+  );
+
+});
+</script>
+
+<div id="jurissenseReviewOverlay" role="dialog" aria-modal="true" aria-label="JurisSense judge review" style="display:none;position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.86);padding:3vh 3vw;box-sizing:border-box">
+  <div style="height:94vh;background:#11100e;border:1px solid #b8913a;border-radius:12px;display:flex;flex-direction:column;overflow:hidden">
+    <div style="padding:10px 15px;display:flex;align-items:center;justify-content:space-between;color:#e5c278;gap:12px">
+      <strong id="jurissenseReviewTitle">JurisSense AI · Judge review</strong>
+      <div style="display:flex;gap:8px;align-items:center"><a id="jurissenseReviewExternal" href="http://127.0.0.1:8000/judge_history_reports.html" target="_blank" rel="noopener" style="color:#e5c278;font-size:12px">Open separately</a><button type="button" onclick="closeJurisSenseReview()" style="background:#b8913a;color:#111;border:0;border-radius:6px;padding:8px 14px;font-weight:bold;cursor:pointer">Close ×</button></div>
+    </div>
+    <iframe id="jurissenseReviewFrame" title="JurisSense read-only interview history and reports" style="border:0;width:100%;flex:1;background:#111" loading="lazy"></iframe>
+  </div>
+</div>
+<script>
+function openJurisSenseReview(mode){
+  const selected=mode==='reports'?'reports':'history';
+  const base='http://127.0.0.1:8000/judge_history_reports.html';
+  document.getElementById('jurissenseReviewTitle').textContent='JurisSense AI · '+(selected==='reports'?'Interview Reports':'Interview History');
+  document.getElementById('jurissenseReviewExternal').href=base+'?view='+selected;
+  document.getElementById('jurissenseReviewFrame').src=base+'?view='+selected;
+  document.getElementById('jurissenseReviewOverlay').style.display='block';
+}
+function closeJurisSenseReview(){document.getElementById('jurissenseReviewOverlay').style.display='none';document.getElementById('jurissenseReviewFrame').src='about:blank'}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('jurissenseReviewOverlay').style.display==='block')closeJurisSenseReview()});
+</script>
+<script src="/static/aida_runtime.js"></script>
+</body>
+</html>
+  

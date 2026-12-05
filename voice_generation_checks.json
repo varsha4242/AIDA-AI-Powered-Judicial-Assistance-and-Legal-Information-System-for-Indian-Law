@@ -1,0 +1,65 @@
+[
+  {
+    "language": "en",
+    "seconds": 4.02,
+    "status": "gTTSError"
+  },
+  {
+    "language": "hi",
+    "seconds": 4.01,
+    "status": "gTTSError"
+  },
+  {
+    "language": "kn",
+    "seconds": 4.01,
+    "status": "gTTSError"
+  },
+  {
+    "language": "ta",
+    "seconds": 4.01,
+    "status": "gTTSError"
+  },
+  {
+    "language": "te",
+    "seconds": 4.01,
+    "status": "gTTSError"
+  },
+  {
+    "language": "ml",
+    "seconds": 4.01,
+    "status": "gTTSError"
+  },
+  {
+    "language": "mr",
+    "seconds": 4.01,
+    "status": "gTTSError"
+  },
+  {
+    "language": "bn",
+    "seconds": 4.01,
+    "status": "gTTSError"
+  },
+  {
+    "language": "gu",
+    "seconds": 1.48,
+    "audio_bytes": 26304,
+    "status": "audio returned"
+  },
+  {
+    "language": "pa",
+    "seconds": 1.59,
+    "audio_bytes": 25152,
+    "status": "audio returned"
+  },
+  {
+    "language": "or",
+    "seconds": 0.0,
+    "status": "ValueError"
+  },
+  {
+    "language": "ur",
+    "seconds": 1.53,
+    "audio_bytes": 29376,
+    "status": "audio returned"
+  }
+]

@@ -1,0 +1,62 @@
+[
+  {
+    "language": "en",
+    "seconds": 8.01,
+    "status": "FAILED: gTTSError"
+  },
+  {
+    "language": "hi",
+    "seconds": 3.98,
+    "status": "Audio generated"
+  },
+  {
+    "language": "kn",
+    "seconds": 8.01,
+    "status": "FAILED: gTTSError"
+  },
+  {
+    "language": "ta",
+    "seconds": 3.23,
+    "status": "Audio generated"
+  },
+  {
+    "language": "te",
+    "seconds": 8.01,
+    "status": "FAILED: gTTSError"
+  },
+  {
+    "language": "ml",
+    "seconds": 1.14,
+    "status": "Audio generated"
+  },
+  {
+    "language": "mr",
+    "seconds": 8.01,
+    "status": "FAILED: gTTSError"
+  },
+  {
+    "language": "bn",
+    "seconds": 2.12,
+    "status": "Audio generated"
+  },
+  {
+    "language": "gu",
+    "seconds": 7.93,
+    "status": "Audio generated"
+  },
+  {
+    "language": "pa",
+    "seconds": 8.01,
+    "status": "FAILED: gTTSError"
+  },
+  {
+    "language": "or",
+    "seconds": 0.0,
+    "status": "FAILED: ValueError"
+  },
+  {
+    "language": "ur",
+    "seconds": 1.87,
+    "status": "Audio generated"
+  }
+]

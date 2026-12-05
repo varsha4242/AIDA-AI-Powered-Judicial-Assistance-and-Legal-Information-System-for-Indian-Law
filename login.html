@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AIDA Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
+</head>
+<body>
+
+<div class="page">
+
+    <div class="brand-box">
+        <div class="logo">⚖</div>
+        <h1>AIDA</h1>
+        <h2>AI DIRECT ADVICE</h2>
+        <h3>SPEEDING AI IN JUDICIAL PROCESS</h3>
+        <p>AI-powered legal assistant that helps access laws, cases and legal knowledge instantly and accurately.</p>
+    </div>
+
+    <div class="login-box">
+        <div class="court">🏛</div>
+        <h1>Judicial workspace</h1>
+        <p>Authorized sign in for case and document analysis</p>
+
+        <form method="POST" action="/login">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            {% if error %}<p role="alert" style="color:#ffb4b4">{{ error }}</p>{% endif %}
+            <label>Username</label>
+            <input type="text" name="username" placeholder="Enter your username" required>
+
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Enter your password" required>
+
+            <button type="submit">LOGIN</button>
+        </form>
+
+        <div class="footer"><a href="/public" style="color:#d4af37">Explore legal guidance</a></div>
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIDA | Account</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px 'Segoe UI',sans-serif;color:#f5ead6;background:linear-gradient(#100e0edc,#100e0ee8),url('/static/images/login-bg.png') center/cover fixed;min-height:100vh}
+nav{padding:24px}a{color:#e8c179}main{width:min(560px,92%);margin:3vh auto;padding:30px;background:#201b16ee;border:1px solid #b7965460;border-radius:18px}
+h1{font:30px Georgia,serif;margin-top:0}p{line-height:1.5;color:#d8cbb4}label{display:block;margin:15px 0 6px}
+input{display:block;width:100%;padding:12px;border-radius:8px;border:1px solid #8d7756;background:#100e0d;color:white;font:inherit}
+button{width:100%;margin-top:24px;padding:13px;background:#d0ab67;color:#17120d;border:0;border-radius:8px;font:600 16px 'Segoe UI';cursor:pointer}
+.error{color:#ffcccc}.notice{color:#ceeac9}.row{display:flex;gap:12px}.row>div{flex:1}small{color:#c5b99f}
+.card{padding:16px;border:1px solid #8d775660;border-radius:10px;margin:12px 0}
+</style>
+</head>
+<body>
+<nav><a href="/">AIDA home</a>{% if current_user.is_authenticated %} · <a href="/public">Public assistant</a>{% endif %}</nav>
+<main>
+{% if view == 'account' %}
+<h1>My AIDA account</h1>
+<div class="card">
+<p><strong>Name:</strong> {{ account[1] or 'Not provided' }}</p>
+<p><strong>Email:</strong> {{ account[2] or 'Not provided' }}</p>
+<p><strong>Role:</strong> {{ account[3] }}</p>
+<p><strong>Status:</strong> {{ 'Active' if account[4] else 'Disabled' }}</p>
+<p><strong>Registered:</strong> {{ account[5] or 'Not available' }}</p>
+<p><strong>Last login:</strong> {{ account[6] or 'Not available' }}</p>
+</div>
+<p><a href="/public">Return to assistant</a></p>
+{% else %}
+<h1>{{ {'login':'Sign in to legal guidance','register':'Create your account','forgot':'Reset your password','reset':'Choose a new password'}[view] }}</h1>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if notice %}<p class="notice" role="status">{{ notice }}</p>{% endif %}
+{% if request.args.get('registered') %}<p class="notice">Account created. Please sign in.</p>{% endif %}
+<form method="post">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+{% if view=='register' %}
+<label for="full_name">Full name</label>
+<input id="full_name" name="full_name" autocomplete="name" maxlength="120" required>
+{% endif %}
+<label for="email">Email</label>
+<input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+{% if view!='forgot' %}
+<label for="password">Password</label>
+<input id="password" name="password" type="password" autocomplete="{{ 'current-password' if view=='login' else 'new-password' }}" minlength="12" maxlength="128" required>
+{% endif %}
+{% if view in ['register','reset'] %}
+<label for="confirm">Confirm password</label>
+<input id="confirm" name="confirm_password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+<p><small>Use 12–128 characters with uppercase, lowercase, a number and a special character. Passwords are never exported to Excel.</small></p>
+{% endif %}
+<button type="submit">{{ {'login':'Login','register':'Register','forgot':'Send reset link','reset':'Save new password'}[view] }}</button>
+</form>
+{% if view=='login' %}<p><a href="/public/forgot-password">Forgot password?</a></p><p>Don’t have an account? <a href="/public/register">Register</a></p>{% else %}<p><a href="/public/login">Back to login</a></p>{% endif %}
+{% endif %}
+</main>
+</body></html>
